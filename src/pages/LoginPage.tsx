@@ -1,20 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-
-function formatPhone(digits: string): string {
-  if (!digits) return ''
-  let d = digits
-  if (d.startsWith('8')) d = '7' + d.slice(1)
-  if (d.length === 10) d = '7' + d
-  const p = (start: number, end: number) => d.slice(start, end)
-  let out = '+7'
-  if (p(1, 4)) out += ` (${p(1, 4)}`
-  if (p(4, 7)) out += `) ${p(4, 7)}`
-  if (p(7, 9)) out += `-${p(7, 9)}`
-  if (p(9, 11)) out += `-${p(9, 11)}`
-  return out
-}
+import { formatPhone, toLocalDigits } from '../utils/phone'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -25,7 +12,7 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false)
 
   const handlePhoneChange = (value: string) => {
-    setPhone(value.replace(/\D/g, '').slice(0, 11))
+    setPhone(toLocalDigits(value))
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -33,7 +20,7 @@ export function LoginPage() {
     setError(null)
     setLoading(true)
     try {
-      await login(phone, password)
+      await login(`7${phone}`, password)
       navigate('/', { replace: true })
     } catch (err: unknown) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
@@ -71,7 +58,7 @@ export function LoginPage() {
         </label>
         <p className="hint-text">Пароль — серия и номер паспорта без пробелов (например, 1234567890).</p>
         {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={loading || !phone || !password}>
+        <button type="submit" disabled={loading || phone.length !== 10 || !password}>
           {loading ? 'Входим…' : 'Войти'}
         </button>
       </form>
