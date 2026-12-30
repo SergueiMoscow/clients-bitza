@@ -4,22 +4,11 @@ import { apiClient } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import type { ClientContract, ClientPayment, ElectricityResponse, ReadingPoint } from '../types/client'
 
-const MONTHS = [
-  'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
-  'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
-]
-
 function fmtDate(s: string | null): string {
   if (!s) return '—'
   const d = new Date(s)
   if (Number.isNaN(d.getTime())) return s
   return d.toLocaleDateString('ru-RU')
-}
-
-function fmtMonth(ym: string): string {
-  const [y, m] = ym.split('-').map(Number)
-  if (!y || !m) return ym
-  return `${MONTHS[m - 1]} ${y}`
 }
 
 function fmtMoney(n: number): string {
@@ -122,7 +111,7 @@ function ElectricityTab({ number }: { number: string }) {
         <table className="table">
           <thead>
             <tr>
-              <th>Месяц</th>
+              <th>Период</th>
               <th className="num">Показание</th>
               <th className="num">Потребление</th>
               <th className="num">Сумма</th>
@@ -131,11 +120,11 @@ function ElectricityTab({ number }: { number: string }) {
           </thead>
           <tbody>
             {data.results.map((r) => (
-              <tr key={r.month}>
-                <td>{fmtMonth(r.month)}</td>
+              <tr key={r.period_start}>
+                <td>{fmtDate(r.period_start)} – {fmtDate(r.period_end)}</td>
                 <td className="num">
                   {r.reading_end != null ? `${r.reading_end} кВт·ч` : '—'}
-                  {r.reading_end_date ? <div className="muted small">{fmtDate(r.reading_end_date)}</div> : null}
+                  <div className="muted small">{fmtDate(r.period_end)}</div>
                 </td>
                 <td className="num">{r.consumption != null ? `${r.consumption} кВт·ч` : '—'}</td>
                 <td className="num">

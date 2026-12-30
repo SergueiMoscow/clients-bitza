@@ -32,11 +32,10 @@ export interface ReadingPoint {
 }
 
 export interface ElectricityEntry {
-  month: string
+  period_start: string
+  period_end: string
   reading_start: number | null
-  reading_start_date: string | null
   reading_end: number | null
-  reading_end_date: string | null
   consumption: number | null
   limit: number | null
   tariff_price: number | null
