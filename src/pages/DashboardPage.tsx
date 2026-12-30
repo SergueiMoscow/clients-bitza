@@ -133,7 +133,10 @@ function ElectricityTab({ number }: { number: string }) {
             {data.results.map((r) => (
               <tr key={r.month}>
                 <td>{fmtMonth(r.month)}</td>
-                <td className="num">{r.reading_end != null ? `${r.reading_end} кВт·ч` : '—'}</td>
+                <td className="num">
+                  {r.reading_end != null ? `${r.reading_end} кВт·ч` : '—'}
+                  {r.reading_end_date ? <div className="muted small">{fmtDate(r.reading_end_date)}</div> : null}
+                </td>
                 <td className="num">{r.consumption != null ? `${r.consumption} кВт·ч` : '—'}</td>
                 <td className="num">
                   {r.amount == null ? '—' : r.amount === 0 ? '0 ₽ (в пределах лимита)' : fmtMoney(r.amount)}
