@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
-import type { ClientContract, ClientPayment, ElectricityEntry } from '../types/client'
+import type { ClientContract, ClientPayment, ElectricityResponse, ReadingPoint } from '../types/client'
 
 const MONTHS = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
@@ -89,48 +89,67 @@ function PaymentsTab({ number }: { number: string }) {
 }
 
 function ElectricityTab({ number }: { number: string }) {
-  const [rows, setRows] = useState<ElectricityEntry[]>([])
+  const [data, setData] = useState<ElectricityResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     apiClient.get(`/api/clients/contracts/${number}/electricity/`)
-      .then(({ data }) => setRows(data.results ?? []))
+      .then(({ data }) => setData(data))
       .finally(() => setLoading(false))
   }, [number])
 
   if (loading) return <p className="muted">Загрузка…</p>
-  if (!rows.length) return <p className="muted">Данных о потреблении нет.</p>
+  if (!data || !data.results.length) return <p className="muted">Данных о потреблении нет.</p>
+
+  const reading = (r: ReadingPoint | null) => (r ? `${r.kwt_count} кВт·ч` : '—')
 
   return (
-    <div className="card">
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Месяц</th>
-            <th className="num">Потребление</th>
-            <th className="num">Сумма</th>
-            <th>Статус</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.month}>
-              <td>{fmtMonth(r.month)}</td>
-              <td className="num">{r.consumption != null ? `${r.consumption} кВт·ч` : '—'}</td>
-              <td className="num">
-                {r.amount == null ? '—' : r.amount === 0 ? '0 ₽ (в пределах лимита)' : fmtMoney(r.amount)}
-              </td>
-              <td>
-                {r.paid
-                  ? <span className="badge badge-paid">Оплачено</span>
-                  : r.amount != null && r.amount > 0
-                    ? <span className="badge badge-due">К оплате</span>
-                    : <span className="badge badge-ok">—</span>}
-              </td>
+    <div className="stack">
+      <div className="readings">
+        <div className="card reading-card">
+          <span className="muted small">Начальное показание</span>
+          <strong>{reading(data.initial_reading)}</strong>
+          <span className="muted small">{data.initial_reading ? fmtDate(data.initial_reading.date) : ''}</span>
+        </div>
+        <div className="card reading-card">
+          <span className="muted small">Текущее показание</span>
+          <strong>{reading(data.current_reading)}</strong>
+          <span className="muted small">{data.current_reading ? fmtDate(data.current_reading.date) : ''}</span>
+        </div>
+      </div>
+
+      <div className="card">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Месяц</th>
+              <th className="num">Показание</th>
+              <th className="num">Потребление</th>
+              <th className="num">Сумма</th>
+              <th>Статус</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.results.map((r) => (
+              <tr key={r.month}>
+                <td>{fmtMonth(r.month)}</td>
+                <td className="num">{r.reading_end != null ? `${r.reading_end} кВт·ч` : '—'}</td>
+                <td className="num">{r.consumption != null ? `${r.consumption} кВт·ч` : '—'}</td>
+                <td className="num">
+                  {r.amount == null ? '—' : r.amount === 0 ? '0 ₽ (в пределах лимита)' : fmtMoney(r.amount)}
+                </td>
+                <td>
+                  {r.paid
+                    ? <span className="badge badge-paid">Оплачено</span>
+                    : r.amount != null && r.amount > 0
+                      ? <span className="badge badge-due">К оплате</span>
+                      : <span className="badge badge-ok">—</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

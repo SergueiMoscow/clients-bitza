@@ -26,14 +26,28 @@ export interface ClientPayment {
   concept: string | null
 }
 
+export interface ReadingPoint {
+  date: string
+  kwt_count: number
+}
+
 export interface ElectricityEntry {
   month: string
+  reading_start: number | null
+  reading_end: number | null
   consumption: number | null
   limit: number | null
   tariff_price: number | null
   amount: number | null
   paid: boolean
   paid_amount: number
+}
+
+export interface ElectricityResponse {
+  contract: string
+  initial_reading: ReadingPoint | null
+  current_reading: ReadingPoint | null
+  results: ElectricityEntry[]
 }
 
 export interface LoginResponse {

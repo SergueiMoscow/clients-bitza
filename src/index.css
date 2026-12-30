@@ -164,6 +164,30 @@ button {
 
 /* ---------- Cards / tables ---------- */
 
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.readings {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.reading-card {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.reading-card strong {
+  font-size: 1.15rem;
+}
+
 .card {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
